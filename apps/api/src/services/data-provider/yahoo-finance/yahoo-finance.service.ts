@@ -22,7 +22,6 @@ import {
 import { utc } from '@date-fns/utc';
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, SymbolProfile } from '@prisma/client';
-import Big = require('big.js');
 import { addDays, format, isSameDay } from 'date-fns';
 import { ReasonPhrases, StatusCodes } from 'http-status-codes';
 import { uniqBy } from 'lodash-es';
@@ -35,6 +34,8 @@ import type {
   QuoteSummaryResult
 } from 'yahoo-finance2/modules/quoteSummary';
 import type { SearchQuoteNonYahoo } from 'yahoo-finance2/modules/search';
+
+import Big = require('big.js');
 
 @Injectable()
 export class YahooFinanceService implements DataProviderInterface {

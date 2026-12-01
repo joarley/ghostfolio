@@ -105,7 +105,8 @@
             [isLoading]="isLoading()"
             [locale]="locale()"
             [precision]="
-              element.symbol === 'BTC' || element.symbol === 'bitcoin'
+              element.assetProfile?.symbol === 'BTC' ||
+              element.assetProfile?.symbol === 'bitcoin'
                 ? 8
                 : undefined
             "
