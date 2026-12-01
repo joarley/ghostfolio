@@ -1,3 +1,4 @@
+import { getBitcoinSymbolPrecision } from '@ghostfolio/common/bitcoin-helper';
 import {
   canOpenHoldingDetail,
   getCountryCodeFromCurrency,
@@ -48,6 +49,8 @@ import { HoldingsTableItem } from './interfaces/interfaces';
   templateUrl: './holdings-table.component.html'
 })
 export class GfHoldingsTableComponent {
+  protected readonly getBitcoinSymbolPrecision = getBitcoinSymbolPrecision;
+
   public readonly hasPermissionToOpenDetails = input(true);
   public readonly hasPermissionToShowQuantities = input(true);
   public readonly hasPermissionToShowValues = input(true);

@@ -9,6 +9,11 @@ import {
   GetQuotesParams,
   GetSearchParams
 } from '@ghostfolio/api/services/data-provider/interfaces/data-provider.interface';
+import {
+  BITCOIN_CURRENCY,
+  BITCOIN_EXCHANGE_RATE_SYMBOL,
+  BITCOIN_YAHOO_FINANCE_SYMBOL
+} from '@ghostfolio/common/bitcoin-helper';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { DATE_FORMAT } from '@ghostfolio/common/helper';
 import {
@@ -178,8 +183,8 @@ export class YahooFinanceService implements DataProviderInterface {
         if (marketPrice) {
           response[format(date, DATE_FORMAT, { in: utc })] = {
             marketPrice:
-              symbol === `${DEFAULT_CURRENCY}BTC`
-                ? new Big(1).div(marketPrice).toNumber()
+              symbol === BITCOIN_EXCHANGE_RATE_SYMBOL
+                ? this.invertBitcoinPrice(marketPrice)
                 : marketPrice
           };
         }
@@ -236,7 +241,13 @@ export class YahooFinanceService implements DataProviderInterface {
         quotes = await this.getQuotesWithQuoteSummary(yahooFinanceSymbols);
       }
 
+      let bitcoinMarketPrice: number;
+
       for (const quote of quotes) {
+        if (quote.symbol === BITCOIN_YAHOO_FINANCE_SYMBOL) {
+          bitcoinMarketPrice = quote.regularMarketPrice;
+        }
+
         // Convert symbols back
         const symbol =
           this.yahooFinanceDataEnhancerService.convertFromYahooFinanceSymbol(
@@ -253,6 +264,24 @@ export class YahooFinanceService implements DataProviderInterface {
               : 'closed',
           marketPrice: quote.regularMarketPrice || 0
         };
+      }
+
+      // Fork: the BTC-USD quote was requested for the USDBTC exchange rate
+      if (symbols.includes(BITCOIN_EXCHANGE_RATE_SYMBOL)) {
+        if (bitcoinMarketPrice) {
+          response[BITCOIN_EXCHANGE_RATE_SYMBOL] = {
+            currency: BITCOIN_CURRENCY,
+            dataSource: this.getName(),
+            marketPrice: this.invertBitcoinPrice(bitcoinMarketPrice),
+            marketState: 'open'
+          };
+        }
+
+        const bitcoinSymbol = `${BITCOIN_CURRENCY}${DEFAULT_CURRENCY}`;
+
+        if (!symbols.includes(bitcoinSymbol)) {
+          delete response[bitcoinSymbol];
+        }
       }
 
       return response;
@@ -413,5 +442,9 @@ export class YahooFinanceService implements DataProviderInterface {
       .filter((price): price is Price => {
         return Boolean(price);
       });
+  }
+
+  private invertBitcoinPrice(aMarketPrice: number) {
+    return new Big(1).div(aMarketPrice).toNumber();
   }
 }

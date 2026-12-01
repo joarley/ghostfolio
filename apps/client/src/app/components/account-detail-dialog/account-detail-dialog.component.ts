@@ -1,4 +1,5 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { getBitcoinCurrencyPrecision } from '@ghostfolio/common/bitcoin-helper';
 import {
   DEFAULT_DATE_RANGE,
   DEFAULT_PAGE_SIZE,
@@ -88,6 +89,8 @@ import {
   templateUrl: 'account-detail-dialog.html'
 })
 export class GfAccountDetailDialogComponent implements OnInit {
+  protected readonly getBitcoinCurrencyPrecision = getBitcoinCurrencyPrecision;
+
   protected accountBalances: AccountBalancesResponse['balances'];
   protected activitiesCount: number;
   protected balance: number;

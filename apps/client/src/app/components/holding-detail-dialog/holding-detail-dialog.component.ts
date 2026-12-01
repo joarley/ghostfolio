@@ -1,6 +1,10 @@
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import {
+  BITCOIN_PRECISION,
+  isBitcoinSymbol
+} from '@ghostfolio/common/bitcoin-helper';
+import {
   DEFAULT_PAGE_SIZE,
   E_MAIL_LINE_BREAK,
   NUMERICAL_PRECISION_THRESHOLD_3_FIGURES,
@@ -469,11 +473,8 @@ export class GfHoldingDetailDialogComponent implements OnInit {
           if (Number.isInteger(this.quantity)) {
             this.quantityPrecision = 0;
           } else if (assetProfile?.assetSubClass === 'CRYPTOCURRENCY') {
-            if (
-              assetProfile?.symbol === 'BTC' ||
-              assetProfile?.symbol === 'bitcoin'
-            ) {
-              this.quantityPrecision = 8;
+            if (isBitcoinSymbol(assetProfile?.symbol)) {
+              this.quantityPrecision = BITCOIN_PRECISION;
             } else if (this.quantity < 10) {
               this.quantityPrecision = 8;
             } else if (this.quantity < 1000) {

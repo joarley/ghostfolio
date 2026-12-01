@@ -105,10 +105,7 @@
             [isLoading]="isLoading()"
             [locale]="locale()"
             [precision]="
-              element.assetProfile?.symbol === 'BTC' ||
-              element.assetProfile?.symbol === 'bitcoin'
-                ? 8
-                : undefined
+              getBitcoinSymbolPrecision(element.assetProfile?.symbol)
             "
             [value]="element.quantity"
           />

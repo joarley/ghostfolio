@@ -4,6 +4,10 @@ import { CryptocurrencyService } from '@ghostfolio/api/services/cryptocurrency/c
 import { AssetProfileDelistedError } from '@ghostfolio/api/services/data-provider/errors/asset-profile-delisted.error';
 import { DataEnhancerInterface } from '@ghostfolio/api/services/data-provider/interfaces/data-enhancer.interface';
 import {
+  BITCOIN_EXCHANGE_RATE_SYMBOL,
+  BITCOIN_YAHOO_FINANCE_SYMBOL
+} from '@ghostfolio/common/bitcoin-helper';
+import {
   DEFAULT_CURRENCY,
   REPLACE_NAME_PARTS
 } from '@ghostfolio/common/config';
@@ -79,8 +83,9 @@ export class YahooFinanceDataEnhancerService implements DataEnhancerInterface {
    *                  DOGEUSD -> DOGE-USD
    */
   public convertToYahooFinanceSymbol(aSymbol: string) {
-    if (aSymbol === `${DEFAULT_CURRENCY}BTC`) {
-      return `BTC-${DEFAULT_CURRENCY}`;
+    // Fork: Yahoo Finance has no USDBTC pair, fetch BTC-USD and invert it
+    if (aSymbol === BITCOIN_EXCHANGE_RATE_SYMBOL) {
+      return BITCOIN_YAHOO_FINANCE_SYMBOL;
     }
 
     if (isCurrencySymbol(aSymbol)) {

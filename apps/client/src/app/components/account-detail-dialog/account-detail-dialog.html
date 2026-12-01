@@ -53,9 +53,7 @@
                 [isLoading]="isLoading"
                 [locale]="user?.settings?.locale"
                 [precision]="
-                  currency === 'BTC' || currency === 'bitcoin'
-                    ? 8
-                    : balancePrecision
+                  getBitcoinCurrencyPrecision(currency, balancePrecision)
                 "
                 [unit]="currency"
                 [value]="balance"
@@ -70,9 +68,7 @@
                 [isLoading]="isLoading"
                 [locale]="user?.settings?.locale"
                 [precision]="
-                  currency === 'BTC' || currency === 'bitcoin'
-                    ? 8
-                    : equityPrecision
+                  getBitcoinCurrencyPrecision(currency, equityPrecision)
                 "
                 [unit]="currency"
                 [value]="equity"

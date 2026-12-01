@@ -44,6 +44,7 @@ import {
 } from 'date-fns/locale';
 import { get, isNil, isString } from 'lodash-es';
 
+import { isBitcoinCurrency } from './bitcoin-helper';
 import {
   DEFAULT_CURRENCY,
   DEFAULT_LOCALE,
@@ -758,7 +759,7 @@ export function isValidCurrencyCode(aCurrency: string) {
     isDerivedCurrency(aCurrency) ||
     (aCurrency === aCurrency.toUpperCase() &&
       isISO4217CurrencyCode(aCurrency)) ||
-    aCurrency.toUpperCase() === 'BTC'
+    isBitcoinCurrency(aCurrency)
   );
 }
 

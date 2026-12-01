@@ -26,6 +26,7 @@ import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
+import { isBitcoinCurrency } from '@ghostfolio/common/bitcoin-helper';
 import {
   getAnnualizedPerformancePercent,
   getIntervalFromDateRange
@@ -352,20 +353,29 @@ export class PortfolioService {
         const valueInBaseCurrency =
           details.accounts[account.id]?.valueInBaseCurrency ?? 0;
 
-        const value =
-          account.currency === 'BTC' || account.currency === 'bitcoin'
-            ? account.activities
-                .reduce((acc, activity) => {
-                  return activity.type === ActivityType.SELL
-                    ? acc.minus(activity.quantity)
-                    : acc.plus(activity.quantity);
-                }, new Big(0))
-                .toNumber()
-            : this.exchangeRateDataService.toCurrency(
-                valueInBaseCurrency,
-                userCurrency,
-                account.currency
-              );
+        // Fork: the value of a BTC account is its BTC quantity (buys - sells)
+        const value = isBitcoinCurrency(account.currency)
+          ? account.activities
+              .reduce((acc, activity) => {
+                if (isDraftActivity(activity)) {
+                  return acc;
+                }
+
+                switch (activity.type) {
+                  case ActivityType.BUY:
+                    return acc.plus(activity.quantity);
+                  case ActivityType.SELL:
+                    return acc.minus(activity.quantity);
+                  default:
+                    return acc;
+                }
+              }, new Big(0))
+              .toNumber()
+          : this.exchangeRateDataService.toCurrency(
+              valueInBaseCurrency,
+              userCurrency,
+              account.currency
+            );
 
         const result = {
           ...account,

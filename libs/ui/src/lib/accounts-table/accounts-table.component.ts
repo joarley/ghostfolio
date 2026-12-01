@@ -1,3 +1,4 @@
+import { getBitcoinCurrencyPrecision } from '@ghostfolio/common/bitcoin-helper';
 import { ConfirmationDialogType } from '@ghostfolio/common/enums';
 import {
   getLocale,
@@ -56,6 +57,8 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
   templateUrl: './accounts-table.component.html'
 })
 export class GfAccountsTableComponent {
+  protected readonly getBitcoinCurrencyPrecision = getBitcoinCurrencyPrecision;
+
   public readonly accounts = input.required<AccountWithValue[] | undefined>();
   public readonly activitiesCount = input<number>();
   public readonly baseCurrency = input<string>();

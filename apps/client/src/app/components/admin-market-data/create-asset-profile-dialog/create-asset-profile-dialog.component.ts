@@ -1,3 +1,4 @@
+import { isBitcoinCurrency } from '@ghostfolio/common/bitcoin-helper';
 import {
   DEFAULT_CURRENCY,
   ghostfolioPrefix,
@@ -212,7 +213,11 @@ export class GfCreateAssetProfileDialogComponent implements OnInit {
 
   private iso4217CurrencyCodeValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      if (!isISO4217CurrencyCode(control.value?.toUpperCase()) && control.value?.toUpperCase() !== 'BTC') {
+      if (
+        !isBitcoinCurrency(control.value) &&
+        (control.value !== control.value?.toUpperCase() ||
+          !isISO4217CurrencyCode(control.value))
+      ) {
         return { invalidCurrency: true };
       }
 

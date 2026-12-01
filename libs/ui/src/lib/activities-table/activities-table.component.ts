@@ -1,3 +1,4 @@
+import { getBitcoinSymbolPrecision } from '@ghostfolio/common/bitcoin-helper';
 import { DEFAULT_PAGE_SIZE } from '@ghostfolio/common/config';
 import { ConfirmationDialogType } from '@ghostfolio/common/enums';
 import { getLocale, isDraftActivity } from '@ghostfolio/common/helper';
@@ -105,6 +106,8 @@ export class GfActivitiesTableComponent<
 >
   implements AfterViewInit, OnInit
 {
+  protected readonly getBitcoinSymbolPrecision = getBitcoinSymbolPrecision;
+
   @Input() public baseCurrency?: string;
   @Input() public deviceType: string;
   @Input() public hasActivities: boolean;
