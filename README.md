@@ -1,3 +1,42 @@
+> [!NOTE]
+> **This is a personal fork of [ghostfolio/ghostfolio](https://github.com/ghostfolio/ghostfolio).** It tracks the upstream `main` branch and adds support for **Bitcoin (BTC) as an account currency**. It is not affiliated with or supported by the Ghostfolio team. For everything else, refer to the original documentation below.
+
+## What is different in this fork
+
+### Bitcoin (BTC) as account currency
+
+Upstream Ghostfolio only accepts ISO 4217 currencies (plus a few derived ones like `GBp`) for accounts. This fork lets you create accounts in `BTC`, for example to track a cold wallet in BTC rather than in fiat.
+
+- **Validation**: `BTC` (uppercase, exactly) is accepted as a currency for accounts, activities and the admin currency settings.
+- **Exchange rate**: an account in `BTC` makes Ghostfolio generate the `USDBTC` exchange rate pair. Yahoo Finance has no such pair, so it is fetched as `BTC-USD` and inverted (`1 / price`), both for historical data and for the current quote.
+- **Account value**: the value of a `BTC` account is its BTC quantity: the sum of `BUY` quantities minus `SELL` quantities, excluding draft activities. Other activity types (dividend, fee, interest, liability) are not counted.
+- **Display precision**: BTC amounts are shown with 8 decimal places in the accounts table, account detail dialog, holdings table, activities table and holding detail dialog. Bitcoin is recognized by the symbols `BTC` (manual), `BTCUSD` (Yahoo Finance) and `bitcoin` (CoinGecko).
+
+All of this logic lives in [`libs/common/src/lib/bitcoin-helper.ts`](libs/common/src/lib/bitcoin-helper.ts), with tests in `bitcoin-helper.spec.ts`. Other files only call into it, which keeps merges with upstream small.
+
+**Limitations**
+
+- The `USDBTC` conversion is only implemented for the _Yahoo Finance_ data provider, which is the default for exchange rates (`DATA_SOURCE_EXCHANGE_RATES`).
+- The account value ignores the account's cash balance and any non-Bitcoin holdings in a `BTC` account.
+
+### Other changes
+
+- **Docker image**: published manually (`workflow_dispatch`) to `ghcr.io/joarley/ghostfolio` instead of Docker Hub.
+- **Locale extraction** workflow runs manually instead of on every push to `main`.
+- **Development**: a [Dev Container](.devcontainer/devcontainer.json) configuration and a [`Caddyfile`](Caddyfile) that serves the API and the client on port `4201`. SSL for the client dev server is disabled.
+
+### Keeping up to date with upstream
+
+```bash
+git remote add upstream https://github.com/ghostfolio/ghostfolio.git # once
+git fetch upstream
+git merge upstream/main
+```
+
+Before upgrading, check the **Todo** sections of [CHANGELOG.md](CHANGELOG.md) for breaking changes (environment variables, `docker-compose`, database) and back up your database.
+
+---
+
 <div align="center">
 
 [<img src="https://avatars.githubusercontent.com/u/82473144?s=200" width="100" alt="Ghostfolio logo">](https://ghostfol.io)
